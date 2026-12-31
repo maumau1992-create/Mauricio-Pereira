@@ -1,0 +1,163 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct {
+	float capacidade;
+	float quantidade;
+} Reservatorio; // Estrutura que representa o reservatorio
+
+// Funcao para atualizar o armazenamento do Reservatorio
+void atualizarReservatorio(float *quantidade, float capacidade,float volume, int operacao) { // declaração da funçao e seus parametros
+
+	if (operacao == 1) { // Verificando a função selecionada, neste caso adicionar agua.
+
+		if (*quantidade + volume <= capacidade) { // Verificando se o volume adicionado não ultrapassa a capacidade do Reservatorio.
+			*quantidade += volume; // calculo para adicionar agua a quantidade já existente no Reservatorio.
+			printf("\nAgua adicionada com sucesso!\n"); // impressão para confirmar a operacao.
+		} else {
+			printf("\nErro: capacidade maxima ultrapassada! Adicione um valor menor!\n"); //impressão para caso a verificação acima falhe
+		}
+	}
+	else if (operacao == 2) { // Verificando a função selecionada, neste caso Consumir agua.
+
+		if (volume <= *quantidade) { // Verificando se o volume consumido não ultrapassa a quantidade restante no reservatorio.
+			*quantidade -= volume; // calculo para reduzir agua a quantidade já existente no Reservatorio.
+			printf("\nConsumo realizado com sucesso!\n"); // impressão para confirmar a operacao.
+		} else {
+			printf("\nErro: agua insuficiente no reservatorio!\n");
+		} //impressão para caso a verificação acima falhe
+	}
+}
+
+// Funcao para consultar Reservatorio, imprimindo as informações do Reservatorio
+void ExibirReservatorio(Reservatorio r) { // declaração da funçao e seus parametros
+
+	float percentual = (r.quantidade / r.capacidade) * 100; // função float para calculo de percentual
+
+	printf("\n===== SITUACAO DO RESERVATÓRIO =====\n"); // impressao do titulo
+	printf("Capacidade total: %.2f litros\n", r.capacidade); // impressão do valor da capacidade do Reservatorio
+	printf("Agua armazenada: %.2f litros\n", r.quantidade); // impressão do valor da quantidade armazenada no Reservatorio
+	printf("Espaco disponivel: %.2f litros\n",r.capacidade - r.quantidade); // calculo e impressão do espaço disponivel no Reservatorio
+	printf("Nivel de armazenamento: %.1f%%\n", percentual); // impressão do percentual utilizado do Reservatorio
+
+	if (percentual >= 100) {
+		printf("Situacao: Reservatorio cheio.\n");   // verificação caso o percentual seja 100% com a impressão da situação
+	}
+	else if (percentual >= 60) {
+		printf("Situacao: Nivel adequado.\n");   // verificação caso o percentual seja 60% ou maior com a impressão da situação
+	}
+	else if (percentual >= 35) {
+		printf("Situacao: Nivel preocupante.\n");   // verificação caso o percentual seja 35% ou maior com a impressão da situação
+	}
+	else if (percentual > 0) {
+		printf("Situacao: Nivel baixo! Economize agua ou adicione agua no reservatório.\n");   // verificação caso o percentual seja maior que 0% com a impressão da situação
+	}
+	else {
+		printf("Situacao: Reservatorio vazio!\n");   // verificação caso o percentual seja 0% com a impressão da situação
+	}
+	printf("====================================\n"); //  impressão de rodapé
+}
+void CriarRelatorio(Reservatorio r) { //Função para criar um arquivo de texto com as informações do Reservatorio
+	FILE *arquivo; //declaração do arquivo
+	arquivo = fopen("Relatorio.txt","w"); // abertura do arquivo nomeando ele de Relatório.txt
+	if (arquivo == NULL) { // verificação do arquivo
+		printf("Erro ao abrir o arquivo!\n"); // caso a verificação do arquivo falhe
+		exit(1);
+	} // saida caso a verificação do arquivo falhe
+	float percentual = (r.quantidade / r.capacidade) * 100; // função float para calculo de percentual
+	fprintf(arquivo,"\n===== SITUACAO DO RESERVATÓRIO =====\n"); // impressao do titulo
+	fprintf(arquivo,"Capacidade total: %.2f litros\n", r.capacidade); // impressão do valor da capacidade do Reservatorio no arquivo criado
+	fprintf(arquivo,"Agua armazenada: %.2f litros\n", r.quantidade); // impressão do valor da quantidade armazenada no Reservatorio no arquivo criado
+	fprintf(arquivo,"Espaco disponivel: %.2f litros\n",r.capacidade - r.quantidade); // calculo e impressão do espaço disponivel no Reservatorio no arquivo criado
+	fprintf(arquivo,"Nivel de armazenamento: %.1f%%\n", percentual);  // impressão do percentual utilizado do Reservatorio no arquivo criado
+
+	if (percentual >= 100) {
+		fprintf(arquivo,"Situacao: Reservatorio cheio.\n");   // verificação caso o percentual seja 100% com a impressão da situação no arquivo
+	}
+	else if (percentual >= 60) {
+		fprintf(arquivo,"Situacao: Nivel adequado.\n");   // verificação caso o percentual seja 60% ou maior com a impressão da situação no arquivo
+	}
+	else if (percentual >= 35) {
+		fprintf(arquivo,"Situacao: Nivel preocupante.\n");   // verificação caso o percentual seja 35% ou maior com a impressão da situação no arquivo
+	}
+	else if (percentual > 0) {
+		fprintf(arquivo,"Situacao: Nivel baixo! Economize agua ou adicione agua no reservatório.\n");   // verificação caso o percentual seja maior que 0% com a impressão da situação no arquivo
+	}
+	else {
+		fprintf(arquivo,"Situacao: Reservatorio vazio!\n");   // verificação caso o percentual seja 0% com a impressão da situação no arquivo
+	}
+	fprintf(arquivo,"====================================\n"); //  impressão de rodapé no arquivo
+	fclose(arquivo); // operação para fechar o arquivo
+	printf("Relatório criado com sucesso!\n"); // impressão para sinalizar que a função foi realizada
+}
+
+int main() {
+
+	Reservatorio caixa; //declaração da struct
+	int opcao; // declaração de variavel inteira para utilização na operação switch
+	float volume; // declaração de variavel float para utilização na operação scanf para adicionar ou consumir agua
+	caixa.capacidade = 1000.0; // declaração de valores para as variaveis do struct reservatorio
+	caixa.quantidade = 0.0; // declaração de valores para as variaveis do struct reservatorio
+	do { // função de loop para manter as opções na tela até o usuario selecionar a opção 5 - Sair.
+		printf("\n===== SIMULADOR DE RESERVATORIO =====\n"); // impressao do titulo
+		printf("1 - Adicionar agua\n"); // impressão da opção = 1
+		printf("2 - Consumir agua\n"); // impressão da opção = 2
+		printf("3 - Consultar reservatorio\n"); // impressão da opção = 3
+		printf("4 - Criar Relatório\n"); // impressão da opção = 4
+		printf("5 - Sair\n"); // impressão da opção = 5
+		printf("====================================\n"); // impressão do rodapé
+		printf("Escolha uma das opcões acima digitando o numero inteiro correspondente:\n"); // impressão para orientar o usuario a selecionar uma opção
+
+		if (scanf("%d", &opcao) != 1) { // função scanf e trecho para verificar se a inserção é um numero real
+			printf("\nErro!Entrada invalida! Por favor, reinicie o programa e escolha o numero da função que deseja executar!\n"); // impressão sinalizando o erro caso a verificação acima falhe
+			return 1;
+		} // retorno caso a inserção seja incorreta
+		switch (opcao) { // Estrutura switch executa diferentes blocos de codigos dependendo do valor da variavel, neste caso a variavel (opcao)
+		case 1: // bloco de codigos caso a variavel opcao seja = 1
+			printf("\nInforme a quantia de agua a ser adicionada: (Litros) "); // impressão para orientar o usuario
+			if (scanf("%f", &volume) != 1) { // função scanf e trecho para verificar se a inserção é um numero real
+				printf("Valor invalido!\n"); // impressão para sinalizar erro na inserção
+				return 1; // retorno caso a inserção seja incorreta
+			}
+			if (volume <= 0) { // trecho para verificar se o valor inserido é um numero positivo
+				printf("Informe um volume positivo!\n"); // impressão caso o valor seja um numero negativo
+			} else {
+				atualizarReservatorio(&caixa.quantidade,caixa.capacidade,volume,1); // caso o contrario o trecho chama a função atualizarReservatorio coma a operação 1
+			}
+			break; // instrução de controle para encerrar o bloco de codigo selecionado
+
+		case 2: // bloco de codigos caso a variavel opcao seja = 2
+			printf("\nInforme o volume de agua a consumir: "); // impressão para orientar o usuario
+			if (scanf("%f", &volume) != 1) { // função scanf e trecho para verificar se a inserção é um numero real
+				printf("Valor invalido!\n"); // impressão para sinalizar erro na inserção
+				return 1; // retorno caso a inserção seja incorreta
+			}
+			if (volume <= 0) { // trecho para verificar se o valor inserido é um numero positivo
+				printf("Informe um volume positivo!\n"); // impressão caso o valor seja um numero negativo
+			} else {
+				atualizarReservatorio(&caixa.quantidade,caixa.capacidade,volume,2 );
+			} // caso o contrario o trecho chama a função atualizarReservatorio com a operação 2
+			break; // instrução de controle para encerrar o bloco de codigo selecionado
+
+		case 3: // bloco de codigos caso a variavel opcao seja = 3
+			ExibirReservatorio(caixa); // chama a função ExibirReservatorio
+			break; // instrução de controle para encerrar o bloco de codigo selecionado
+
+		case 4: // bloco de codigos caso a variavel opcao seja = 4
+			CriarRelatorio(caixa); // chama a função CriarRelatorio
+			break; // instrução de controle para encerrar o bloco de codigo selecionado
+
+		case 5: // bloco de codigos caso a variavel opcao seja = 5
+			printf("\nEncerrando simulador...\n"); // impressão informando o encerramento do programa
+			printf("Obrigado por utilizar o programa!\n"); // impressão informando o encerramento do programa
+			break; // instrução de controle para encerrar o bloco de codigo selecionado
+
+		default: // bloco de codigos caso o usuario selecione uma opção invalida
+			printf("\nEntrada invalida! Por favor, escolha o numero da função que deseja executar!.\n"); // impressão informando o usuario da opção invalida
+			break; // instrução de controle para encerrar o bloco de codigo selecionado
+		}
+
+	} while (opcao != 5); // fim do loop, quando a opção 5 por inserida finalizando o programa
+
+	return 0; // retorno
+}
